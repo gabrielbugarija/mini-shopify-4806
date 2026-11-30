@@ -1,0 +1,11 @@
+{
+  "name": "prepare-shop",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "functions-framework --target=prepareShop"
+  },
+  "dependencies": {
+    "@google-cloud/functions-framework": "^4.0.0"
+  }
+}

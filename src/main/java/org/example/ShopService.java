@@ -1,10 +1,17 @@
 package org.example;
 
 import org.hibernate.exception.ConstraintViolationException;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientException;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.Arrays;
@@ -17,9 +24,21 @@ import java.util.List;
 public class ShopService {
 
     private final ShopRepo shopRepo;
+    private final String functionUrl;
+    private final RestClient client;
 
     public ShopService(ShopRepo shopRepo) {
+        this(shopRepo, "");
+    }
+
+    @Autowired
+    public ShopService(ShopRepo shopRepo, @Value("${SHOP_FUNCTION_URL:}") String functionUrl) {
         this.shopRepo = shopRepo;
+        this.functionUrl = functionUrl.trim();
+        var factory = new SimpleClientHttpRequestFactory();
+        factory.setConnectTimeout(5000);
+        factory.setReadTimeout(15000);
+        this.client = RestClient.builder().requestFactory(factory).build();
     }
 
     /**
@@ -28,11 +47,9 @@ public class ShopService {
 
     @Transactional
     public Shop createShop(String name, String description, String tagsText) {
-        if (name == null || name.isBlank()) {
-            throw new IllegalArgumentException("Shop name is required");
-        }
-        Shop shop = new Shop(name.trim(), description == null ? "" : description.trim());
-        parseTags(tagsText).forEach(shop::addTag);
+        PreparedShop prepared = prepareShop(name, description, tagsText);
+        Shop shop = new Shop(prepared.name(), prepared.description());
+        prepared.tags().forEach(shop::addTag);
         try {
             return shopRepo.save(shop);
         } catch (DataIntegrityViolationException ex) {
@@ -41,6 +58,36 @@ public class ShopService {
                 throw new ResponseStatusException(HttpStatus.CONFLICT, "A shop with that name already exists.", ex);
             }
             throw ex;
+        }
+    }
+
+    private record ShopInput(String name, String description, String tagsText) {}
+    private record PreparedShop(String name, String description, List<String> tags) {}
+
+    private PreparedShop prepareShop(String name, String description, String tagsText) {
+        if (functionUrl.isEmpty()) {
+            if (name == null || name.isBlank()) {
+                throw new IllegalArgumentException("Shop name is required");
+            }
+            return new PreparedShop(name.trim(), description == null ? "" : description.trim(), parseTags(tagsText));
+        }
+
+        String failureMessage = "Could not prepare your shop. Please try again.";
+        try {
+            PreparedShop prepared = client.post().uri(functionUrl)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(new ShopInput(name, description, tagsText))
+                    .retrieve().body(PreparedShop.class);
+            if (prepared == null || prepared.name() == null || prepared.name().isBlank()
+                    || prepared.description() == null || prepared.tags() == null
+                    || prepared.tags().stream().anyMatch(tag -> tag == null || tag.isBlank())) {
+                throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, failureMessage);
+            }
+            return prepared;
+        } catch (HttpClientErrorException.BadRequest ex) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Check the shop name and try again.", ex);
+        } catch (RestClientException | IllegalArgumentException ex) {
+            throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, failureMessage, ex);
         }
     }
 
