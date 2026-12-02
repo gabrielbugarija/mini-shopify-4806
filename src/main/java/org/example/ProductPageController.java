@@ -55,6 +55,14 @@ public class ProductPageController {
         return "redirect:/merchant";
     }
 
+    @PostMapping("/merchant/shops/{id}/delete")
+    public String deleteShop(@PathVariable Long id, RedirectAttributes redirectAttributes) {
+        String name = shopService.getShop(id).getName();
+        shopService.deleteShop(id);
+        redirectAttributes.addFlashAttribute("successMessage", "Deleted " + name + ".");
+        return "redirect:/merchant";
+    }
+
     @GetMapping("/merchant/shops/{id}/products")
     public String manageProducts(@PathVariable Long id, Model model) {
         Shop shop = shopService.getShop(id);
