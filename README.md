@@ -53,19 +53,19 @@ Then open http://localhost:8080.
 | Declan Koster | x |
 | Pranav Gupta | x |
 
-## Current state (Milestone 1)
+## (Milestone 1)
 
 - System contains a working front end for creating and viewing shops and products
 - Working back end with persistence
 - System tests creating and manipulating shops and persistence
 
 
-## Plan for next sprint (Milestone 2)
+## (Milestone 2)
 
 - Increased system usability
 - New useful features while maintaining clean code quality
 
-## Plan for next sprint (Milestone 3)
+## Current state (Milestone 3)
 
 - Login authentication
 - Allow for search with query typos (error distance)
