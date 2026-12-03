@@ -48,6 +48,10 @@ public class ShopService {
         return shopRepo.findAll();
     }
 
+    public List<Shop> getRecentShops() {
+        return shopRepo.findTop5ByOrderByIdDesc();
+    }
+
     /**
      * Finds shops whose name, description, or tags contain the query (case-insensitive).
      * A blank or null query returns every shop.
@@ -87,6 +91,11 @@ public class ShopService {
 
     @Transactional
     public Product addProductToShop(Long shopId, String name, double price, int quantity) {
+        return addProductToShop(shopId, name, price, quantity, null);
+    }
+
+    @Transactional
+    public Product addProductToShop(Long shopId, String name, double price, int quantity, String tagsText) {
         if (name == null || name.isBlank()) {
             throw new IllegalArgumentException("Product name is required");
         }
@@ -98,6 +107,7 @@ public class ShopService {
         }
         Shop shop = getShop(shopId);
         Product product = new Product(name.trim(), price, quantity);
+        parseTags(tagsText).forEach(product::addTag);
         shop.addProduct(product);
         shopRepo.save(shop);
         return product;
