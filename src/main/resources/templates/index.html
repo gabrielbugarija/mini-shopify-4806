@@ -125,7 +125,7 @@
             <p th:text="${shop.description}">Shop description</p>
             <p th:if="${!#sets.isEmpty(shop.tags)}"
                th:text="${#strings.setJoin(shop.tags, ', ')}">Tags</p>
-            <a class="view-products" th:href="@{/products/page}">View products</a>
+            <a class="view-products" th:href="@{/shops/{id}/page(id=${shop.id})}">View products</a>
         </article>
     </div>
 

@@ -27,6 +27,15 @@ public class ProductPageController {
         return "index";
     }
 
+    // Shopper view of one shop: only that shop's products
+    @GetMapping("/shops/{id}/page")
+    public String shopPage(@PathVariable Long id, Model model) {
+        Shop shop = shopService.getShop(id);
+        model.addAttribute("shop", shop);
+        model.addAttribute("products", shop.getProducts());
+        return "products";
+    }
+
     @GetMapping("/merchant")
     public String merchant(Model model) {
         model.addAttribute("shops", shopService.getAllShops());
@@ -76,8 +85,9 @@ public class ProductPageController {
             @PathVariable Long id,
             @RequestParam String name,
             @RequestParam double price,
-            @RequestParam int quantity) {
-        shopService.addProductToShop(id, name, price, quantity);
+            @RequestParam int quantity,
+            @RequestParam(required = false) String imageUrl) {
+        shopService.addProductToShop(id, name, price, quantity, imageUrl);
         return "redirect:/merchant/shops/" + id + "/products";
     }
 

@@ -10,9 +10,11 @@ import java.util.List;
 public class ProductController {
 
     private final ProductService productService;
+    private final ShopService shopService;
 
-    public ProductController(ProductService productService) {
+    public ProductController(ProductService productService, ShopService shopService) {
         this.productService = productService;
+        this.shopService = shopService;
     }
 
     @PostMapping
@@ -46,6 +48,14 @@ public class ProductController {
     public ModelAndView productPage(@PathVariable Long id) {
         ModelAndView model = new ModelAndView("product-details");
         model.addObject("product", productService.getProduct(id));
+
+        // The shop selling this product (null if none) and up to 4 of its other products
+        Shop shop = shopService.findShopForProduct(id).orElse(null);
+        model.addObject("shop", shop);
+        model.addObject("moreFromShop", shop == null ? List.of() : shop.getProducts().stream()
+                .filter(p -> !p.getId().equals(id))
+                .limit(4)
+                .toList());
         return model;
     }
 

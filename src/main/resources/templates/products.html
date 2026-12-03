@@ -16,12 +16,23 @@
 <main>
     <a class="back-link" th:href="@{/}">&larr; Back to shops</a>
 
-    <h1>Our Products</h1>
+    <h1 th:text="${shop != null} ? ${shop.name} : 'Our Products'">Our Products</h1>
+    <p class="shop-intro" th:if="${shop != null and !#strings.isEmpty(shop.description)}"
+       th:text="${shop.description}">Shop description</p>
 
-    <p th:if="${#lists.isEmpty(products)}">No products available yet.</p>
+    <p th:if="${#lists.isEmpty(products)}"
+       th:text="${shop != null} ? 'This shop has no products yet.' : 'No products available yet.'">No products available yet.</p>
 
     <div class="product-grid">
-        <article class="product-card" th:each="product : ${products}">
+        <a class="product-card" th:each="product : ${products}"
+           th:href="@{/products/{id}/page(id=${product.id})}">
+            <div class="card-media photo" th:if="${!#strings.isEmpty(product.imageUrl)}">
+                <img th:src="${product.imageUrl}" th:alt="${product.name}" loading="lazy">
+            </div>
+            <div class="card-media" th:if="${#strings.isEmpty(product.imageUrl)}" th:classappend="'tint-' + ${product.id % 6}" aria-hidden="true">
+                <span th:text="${#strings.toUpperCase(#strings.substring(product.name, 0, 1))}">P</span>
+            </div>
+
             <h2 th:text="${product.name}">Product Name</h2>
 
             <p class="price" th:text="'$' + ${#numbers.formatDecimal(product.price, 1, 'COMMA', 2, 'POINT')}">$0.00</p>
@@ -29,13 +40,7 @@
             <p class="stock sold-out" th:if="${product.quantity <= 0}">Sold out</p>
             <p class="stock" th:if="${product.quantity > 0}"
                th:text="${product.quantity} + ' in stock'">10 in stock</p>
-
-            <ul class="tags" th:if="${!#sets.isEmpty(product.tags)}" aria-label="Tags">
-                <li th:each="tag : ${product.tags}" th:text="${tag}">tag</li>
-            </ul>
-
-            <a class="view-product" th:href="@{/products/{id}/page(id=${product.id})}">View product</a>
-        </article>
+        </a>
     </div>
 </main>
 </body>
