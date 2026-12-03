@@ -12,6 +12,19 @@
         .shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px; margin-top: 25px; }
         .shop-card { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
         .action-button { display: inline-block; padding: 10px 16px; background: #222; color: white; text-decoration: none; border-radius: 4px; margin-top: 10px; }
+        .shop-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+        .shop-actions form { margin: 0; }
+        .delete-button { padding: 10px 16px; margin-top: 10px; font-size: 14px; border: 1px solid #a12626; border-radius: 4px; background: white; color: #a12626; cursor: pointer; }
+        .delete-button:hover { background: #a12626; color: white; }
+        dialog { max-width: 420px; padding: 24px; border: none; border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,0.2); }
+        dialog::backdrop { background: rgba(0,0,0,0.4); }
+        dialog h2 { margin-top: 0; }
+        .dialog-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+        .dialog-actions button { padding: 10px 16px; font-size: 14px; border-radius: 4px; cursor: pointer; }
+        .cancel-button { border: 1px solid #ccc; background: white; color: #333; }
+        .confirm-delete-button { border: 1px solid #a12626; background: #a12626; color: white; }
+        .message { padding: 12px 16px; border-radius: 4px; margin-top: 20px; }
+        .message.success { background: #e3f4e6; color: #1e6b2e; }
     </style>
 </head>
 <body>
@@ -21,6 +34,7 @@
 </header>
 <main>
     <h1>Merchant dashboard</h1>
+    <p class="message success" th:if="${successMessage}" th:text="${successMessage}" role="status"></p>
     <a class="action-button" th:href="@{/merchant/shops/create}">Create a Shop</a>
     <h2>My Shops</h2>
     <p th:if="${#lists.isEmpty(shops)}">
@@ -37,12 +51,47 @@
                 Categories
             </p>
 
-            <a class="action-button"
-               th:href="@{/merchant/shops/{id}/products(id=${shop.id})}">
-                Manage Products
-            </a>
+            <div class="shop-actions">
+                <a class="action-button"
+                   th:href="@{/merchant/shops/{id}/products(id=${shop.id})}">
+                    Manage Products
+                </a>
+                <form class="delete-shop-form" method="post"
+                      th:action="@{/merchant/shops/{id}/delete(id=${shop.id})}"
+                      th:data-shop-name="${shop.name}">
+                    <button class="delete-button" type="submit">Delete Shop</button>
+                </form>
+            </div>
         </article>
     </div>
 </main>
+
+<dialog id="delete-dialog" aria-labelledby="delete-dialog-title">
+    <h2 id="delete-dialog-title">Delete <span id="delete-dialog-name"></span>?</h2>
+    <p>This also deletes all of its products. This cannot be undone.</p>
+    <form method="dialog" class="dialog-actions">
+        <button class="cancel-button" value="cancel" autofocus>Cancel</button>
+        <button class="confirm-delete-button" value="delete">Delete Shop</button>
+    </form>
+</dialog>
+
+<script>
+    // Without JS the forms still submit; with JS each one asks first.
+    const dialog = document.getElementById('delete-dialog');
+    let pendingForm = null;
+    document.querySelectorAll('.delete-shop-form').forEach(form => {
+        form.addEventListener('submit', event => {
+            event.preventDefault();
+            pendingForm = form;
+            document.getElementById('delete-dialog-name').textContent = form.dataset.shopName;
+            dialog.returnValue = '';
+            dialog.showModal();
+        });
+    });
+    dialog.addEventListener('close', () => {
+        if (dialog.returnValue === 'delete' && pendingForm) pendingForm.submit();
+        pendingForm = null;
+    });
+</script>
 </body>
 </html>

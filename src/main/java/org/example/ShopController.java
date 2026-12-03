@@ -1,5 +1,6 @@
 package org.example;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -27,6 +28,12 @@ public class ShopController {
 
         return shopService.createShop(name, description, tagsText);
         }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteShop(@PathVariable Long id) {
+        shopService.deleteShop(id);
+    }
 
     @GetMapping("/{id}")
     public Shop getShop(

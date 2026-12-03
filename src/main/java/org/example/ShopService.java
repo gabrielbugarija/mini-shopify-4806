@@ -73,6 +73,14 @@ public class ShopService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No shop with id " + id));
     }
 
+    /**
+     * Deletes a shop along with its products and tags.
+     */
+    @Transactional
+    public void deleteShop(Long id) {
+        shopRepo.delete(getShop(id));
+    }
+
     static List<String> parseTags(String tagsText) {
         if (tagsText == null) {
             return List.of();
