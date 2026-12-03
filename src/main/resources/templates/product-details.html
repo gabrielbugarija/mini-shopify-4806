@@ -13,48 +13,109 @@
     <nav aria-label="Interface"><a th:href="@{/}">Shopper</a> | <a th:href="@{/merchant}">Switch to merchant</a></nav>
 </header>
 
-<main class="narrow">
-    <a class="back-link" th:href="@{/products/page}">&larr; Back to all products</a>
+<main class="pdp">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+        <ol>
+            <li><a th:href="@{/}">Shops</a></li>
+            <li><a th:href="@{/products/page}">All products</a></li>
+            <li aria-current="page" th:text="${product.name}">Product</li>
+        </ol>
+    </nav>
 
     <p class="message success" role="status" th:if="${successMessage}" th:text="${successMessage}">Purchase complete.</p>
     <p class="message error" role="alert" th:if="${errorMessage}" th:text="${errorMessage}">Something went wrong.</p>
 
-    <div class="product-layout">
-        <div class="product-image" aria-hidden="true"
-             th:text="${#strings.toUpperCase(#strings.substring(product.name, 0, 1))}">P</div>
+    <section class="pdp-layout">
+        <!-- Placeholder until products have pictures. The tint class gives each product its own colour. -->
+        <div class="pdp-media" th:classappend="'tint-' + ${product.id % 6}" aria-hidden="true">
+            <span th:text="${#strings.toUpperCase(#strings.substring(product.name, 0, 1))}">P</span>
+        </div>
 
-        <div class="product-info">
+        <div class="pdp-info">
+            <p class="pdp-vendor" th:if="${shop}">
+                Sold by <span th:text="${shop.name}">Shop name</span>
+            </p>
+
             <h1 th:text="${product.name}">Product Name</h1>
 
-            <p class="price" th:text="'$' + ${#numbers.formatDecimal(product.price, 1, 'COMMA', 2, 'POINT')}">$0.00</p>
+            <p class="pdp-price" th:text="'$' + ${#numbers.formatDecimal(product.price, 1, 'COMMA', 2, 'POINT')}">$0.00</p>
 
-            <span class="badge sold-out" th:if="${product.quantity <= 0}">Sold out</span>
-            <span class="badge low-stock" th:if="${product.quantity > 0 and product.quantity <= 5}"
-                  th:text="'Only ' + ${product.quantity} + ' left'">Only 3 left</span>
-            <span class="badge in-stock" th:if="${product.quantity > 5}"
-                  th:text="${product.quantity} + ' in stock'">10 in stock</span>
+            <p class="stock-line sold-out" th:if="${product.quantity <= 0}">
+                <span class="dot"></span> Sold out
+            </p>
+            <p class="stock-line low-stock" th:if="${product.quantity > 0 and product.quantity <= 5}">
+                <span class="dot"></span> <span th:text="'Only ' + ${product.quantity} + ' left'">Only 3 left</span>
+            </p>
+            <p class="stock-line in-stock" th:if="${product.quantity > 5}">
+                <span class="dot"></span> <span th:text="${product.quantity} + ' in stock'">10 in stock</span>
+            </p>
 
-            <ul class="tags" th:if="${!#sets.isEmpty(product.tags)}" aria-label="Tags">
-                <li th:each="tag : ${product.tags}" th:text="${tag}">tag</li>
-            </ul>
-
-            <form class="purchase-form"
+            <form class="buy-box"
                   th:action="@{/products/{id}/purchase-page(id=${product.id})}"
                   method="post">
                 <label for="amount">Quantity</label>
-                <input type="number"
-                       id="amount"
-                       name="amount"
-                       value="1"
-                       min="1"
-                       th:max="${product.quantity}"
-                       th:disabled="${product.quantity <= 0}"
-                       required>
-                <button type="submit" th:disabled="${product.quantity <= 0}"
-                        th:text="${product.quantity <= 0} ? 'Sold out' : 'Purchase'">Purchase</button>
+                <div class="qty-stepper">
+                    <button type="button" class="qty-btn" data-step="-1" aria-label="Decrease quantity"
+                            th:disabled="${product.quantity <= 0}">&minus;</button>
+                    <input type="number"
+                           id="amount"
+                           name="amount"
+                           value="1"
+                           min="1"
+                           th:max="${product.quantity}"
+                           th:disabled="${product.quantity <= 0}"
+                           required>
+                    <button type="button" class="qty-btn" data-step="1" aria-label="Increase quantity"
+                            th:disabled="${product.quantity <= 0}">+</button>
+                </div>
+
+                <button type="submit" class="buy-btn" th:disabled="${product.quantity <= 0}"
+                        th:text="${product.quantity <= 0} ? 'Sold out' : 'Buy now'">Buy now</button>
+
+                <p class="buy-note">Checkout is simulated. No payment is taken.</p>
             </form>
+
+            <div class="pdp-details" th:if="${!#sets.isEmpty(product.tags)}">
+                <h2>Categories</h2>
+                <ul class="tags" aria-label="Categories">
+                    <li th:each="tag : ${product.tags}" th:text="${tag}">tag</li>
+                </ul>
+            </div>
+
+            <div class="pdp-details" th:if="${shop != null and !#strings.isEmpty(shop.description)}">
+                <h2 th:text="'About ' + ${shop.name}">About the shop</h2>
+                <p th:text="${shop.description}">Shop description</p>
+            </div>
         </div>
-    </div>
+    </section>
+
+    <section class="more-from" th:if="${!#lists.isEmpty(moreFromShop)}">
+        <h2 th:text="'More from ' + ${shop.name}">More from this shop</h2>
+        <div class="product-grid">
+            <a class="product-card" th:each="item : ${moreFromShop}"
+               th:href="@{/products/{id}/page(id=${item.id})}">
+                <div class="card-media" th:classappend="'tint-' + ${item.id % 6}" aria-hidden="true">
+                    <span th:text="${#strings.toUpperCase(#strings.substring(item.name, 0, 1))}">P</span>
+                </div>
+                <h3 th:text="${item.name}">Product Name</h3>
+                <p class="price" th:text="'$' + ${#numbers.formatDecimal(item.price, 1, 'COMMA', 2, 'POINT')}">$0.00</p>
+                <p class="stock sold-out" th:if="${item.quantity <= 0}">Sold out</p>
+            </a>
+        </div>
+    </section>
 </main>
+
+<script>
+    // The + and - buttons nudge the quantity, staying between 1 and the stock left.
+    // Without JS the number input still works on its own.
+    const amount = document.getElementById('amount');
+    document.querySelectorAll('.qty-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const max = Number(amount.max) || Infinity;
+            const next = Number(amount.value || 1) + Number(btn.dataset.step);
+            amount.value = Math.min(max, Math.max(1, next));
+        });
+    });
+</script>
 </body>
 </html>

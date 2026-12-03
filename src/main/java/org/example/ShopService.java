@@ -9,6 +9,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Business logic for shops.
@@ -46,6 +47,13 @@ public class ShopService {
 
     public List<Shop> getAllShops() {
         return shopRepo.findAll();
+    }
+
+    /**
+     * Finds the shop that sells a product. Empty if the product was created without a shop.
+     */
+    public Optional<Shop> findShopForProduct(Long productId) {
+        return shopRepo.findByProducts_Id(productId);
     }
 
     /**

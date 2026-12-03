@@ -21,7 +21,12 @@
     <p th:if="${#lists.isEmpty(products)}">No products available yet.</p>
 
     <div class="product-grid">
-        <article class="product-card" th:each="product : ${products}">
+        <a class="product-card" th:each="product : ${products}"
+           th:href="@{/products/{id}/page(id=${product.id})}">
+            <div class="card-media" th:classappend="'tint-' + ${product.id % 6}" aria-hidden="true">
+                <span th:text="${#strings.toUpperCase(#strings.substring(product.name, 0, 1))}">P</span>
+            </div>
+
             <h2 th:text="${product.name}">Product Name</h2>
 
             <p class="price" th:text="'$' + ${#numbers.formatDecimal(product.price, 1, 'COMMA', 2, 'POINT')}">$0.00</p>
@@ -29,13 +34,7 @@
             <p class="stock sold-out" th:if="${product.quantity <= 0}">Sold out</p>
             <p class="stock" th:if="${product.quantity > 0}"
                th:text="${product.quantity} + ' in stock'">10 in stock</p>
-
-            <ul class="tags" th:if="${!#sets.isEmpty(product.tags)}" aria-label="Tags">
-                <li th:each="tag : ${product.tags}" th:text="${tag}">tag</li>
-            </ul>
-
-            <a class="view-product" th:href="@{/products/{id}/page(id=${product.id})}">View product</a>
-        </article>
+        </a>
     </div>
 </main>
 </body>
