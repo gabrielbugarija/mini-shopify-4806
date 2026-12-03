@@ -10,6 +10,7 @@
 <body>
 <header>
     <h2>Mini Shopify</h2>
+    <div th:replace="~{fragments/account-nav :: accountNav}"></div>
 </header>
 
 <main class="narrow">
@@ -17,7 +18,6 @@
 
     <h1>Create an Account</h1>
 
-    <p th:if="${successMessage}" th:text="${successMessage}" role="status"></p>
     <p th:if="${errorMessage}" th:text="${errorMessage}" role="alert"></p>
 
     <form class="form-card" th:action="@{/register}" method="post">

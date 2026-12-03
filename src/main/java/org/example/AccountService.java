@@ -9,6 +9,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.Locale;
+import java.util.Optional;
 import java.util.regex.Pattern;
 
 /** Enrolls shoppers and merchants. */
@@ -20,9 +21,20 @@ public class AccountService {
 
     private final AccountRepo accountRepo;
     private final PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
+    // Checked when the username doesn't exist, so a wrong username takes as long as a wrong password.
+    private final String unknownUserHash = passwordEncoder.encode("no-such-account");
 
     public AccountService(AccountRepo accountRepo) {
         this.accountRepo = accountRepo;
+    }
+
+    /** The account if the username and password match; empty otherwise, without saying which was wrong. */
+    @Transactional(readOnly = true)
+    public Optional<Account> authenticate(String username, String password) {
+        Optional<Account> account = accountRepo.findByUsername(normalizeUsername(username));
+        String hash = account.map(Account::getPasswordHash).orElse(unknownUserHash);
+        boolean matches = password != null && passwordEncoder.matches(password, hash);
+        return matches ? account : Optional.empty();
     }
 
     /** Usernames are case-insensitive: "Alice" and "alice" are the same account. */
