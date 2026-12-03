@@ -6,6 +6,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
+import java.util.Comparator;
+import java.util.Locale;
 
 import java.util.Arrays;
 import java.util.List;
@@ -52,21 +54,78 @@ public class ShopService {
      * Finds shops whose name, description, or tags contain the query (case-insensitive).
      * A blank or null query returns every shop.
      */
+
+    private static final double SIMILARITY_THRESHOLD = 0.75;
+
+
     public List<Shop> search(String query) {
+
         if (query == null || query.isBlank()) {
             return getAllShops();
         }
-        String q = query.trim().toLowerCase();
+
+        String normalizedQuery = query.trim().toLowerCase(Locale.ROOT);
+
         return shopRepo.findAll().stream()
-                .filter(shop -> contains(shop.getName(), q)
-                        || contains(shop.getDescription(), q)
-                        || shop.getTags().stream().anyMatch(tag -> contains(tag, q)))
+                .map(shop -> new SearchResult(
+                        shop, shopScore(shop, normalizedQuery)))
+                .filter(result -> result.score() >= SIMILARITY_THRESHOLD)
+                .sorted(Comparator.comparingDouble(
+                        SearchResult::score).reversed())
+                .map(SearchResult::shop)
                 .toList();
     }
 
-    private static boolean contains(String text, String lowerQuery) {
-        return text != null && text.toLowerCase().contains(lowerQuery);
+    private record SearchResult(Shop shop, double score) {}
+
+    private static double shopScore(Shop shop, String query) {
+
+        double score = matchScore(shop.getName(), query);
+
+        if (score == 2.0) {
+            return score;
+        }
+
+        for (String tag : shop.getTags()) {
+            score = Math.max(score, matchScore(tag, query));
+            if (score == 2.0) {
+                return score;
+            }
+        }
+        return Math.max(
+                score,
+                matchScore(shop.getDescription(), query)
+        );
     }
+
+    private static double matchScore(String text, String query) {
+        if (text == null || text.isBlank()) {
+            return 0.0;
+        }
+
+        text = text.toLowerCase(Locale.ROOT);
+
+        if (text.contains(query)) {
+            return 2.0;
+        }
+
+        if (query.length() < 3) {
+            return 0.0;
+        }
+
+        double score = CharacterFrequency.similarity(text, query);
+
+        for (String word : text.split("[^\\p{L}\\p{N}]+")) {
+            if (!word.isEmpty()) {
+                score = Math.max(score, CharacterFrequency.similarity(word, query));
+            }
+            if (score == 1.0) {
+                break;
+            }
+        }
+        return score;
+    }
+
 
     public Shop getShop(Long id) {
         return shopRepo.findById(id)
