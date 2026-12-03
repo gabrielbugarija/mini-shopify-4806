@@ -76,8 +76,9 @@ public class ProductPageController {
             @PathVariable Long id,
             @RequestParam String name,
             @RequestParam double price,
-            @RequestParam int quantity) {
-        shopService.addProductToShop(id, name, price, quantity);
+            @RequestParam int quantity,
+            @RequestParam(required = false) String imageUrl) {
+        shopService.addProductToShop(id, name, price, quantity, imageUrl);
         return "redirect:/merchant/shops/" + id + "/products";
     }
 

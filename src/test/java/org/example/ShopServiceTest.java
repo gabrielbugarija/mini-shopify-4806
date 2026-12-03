@@ -76,4 +76,33 @@ class ShopServiceTest {
     void parseTagsWithNull() {
         assertTrue(ShopService.parseTags(null).isEmpty());
     }
+
+    @Test
+    void addProductToShopWithImageUrl() {
+        Shop shop = new Shop("Tech Shop");
+        when(shopRepo.findById(1L)).thenReturn(Optional.of(shop));
+
+        Product product = shopService.addProductToShop(1L, "Laptop", 999.99, 3, "  https://example.com/laptop.png  ");
+
+        assertEquals("https://example.com/laptop.png", product.getImageUrl());
+    }
+
+    @Test
+    void addProductToShopWithBlankImageUrl() {
+        Shop shop = new Shop("Tech Shop");
+        when(shopRepo.findById(1L)).thenReturn(Optional.of(shop));
+
+        Product product = shopService.addProductToShop(1L, "Laptop", 999.99, 3, "   ");
+
+        assertNull(product.getImageUrl());
+    }
+
+    @Test
+    void addProductToShopRejectsNonWebImageUrl() {
+        Shop shop = new Shop("Tech Shop");
+        when(shopRepo.findById(1L)).thenReturn(Optional.of(shop));
+
+        assertThrows(IllegalArgumentException.class,
+                () -> shopService.addProductToShop(1L, "Laptop", 999.99, 3, "javascript:alert(1)"));
+    }
 }

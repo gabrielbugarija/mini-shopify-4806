@@ -26,8 +26,11 @@
     <p class="message error" role="alert" th:if="${errorMessage}" th:text="${errorMessage}">Something went wrong.</p>
 
     <section class="pdp-layout">
-        <!-- Placeholder until products have pictures. The tint class gives each product its own colour. -->
-        <div class="pdp-media" th:classappend="'tint-' + ${product.id % 6}" aria-hidden="true">
+        <!-- The product's picture if it has one, otherwise a coloured letter tile (tint picked by id). -->
+        <div class="pdp-media photo" th:if="${!#strings.isEmpty(product.imageUrl)}">
+            <img th:src="${product.imageUrl}" th:alt="${product.name}">
+        </div>
+        <div class="pdp-media" th:if="${#strings.isEmpty(product.imageUrl)}" th:classappend="'tint-' + ${product.id % 6}" aria-hidden="true">
             <span th:text="${#strings.toUpperCase(#strings.substring(product.name, 0, 1))}">P</span>
         </div>
 
@@ -94,7 +97,10 @@
         <div class="product-grid">
             <a class="product-card" th:each="item : ${moreFromShop}"
                th:href="@{/products/{id}/page(id=${item.id})}">
-                <div class="card-media" th:classappend="'tint-' + ${item.id % 6}" aria-hidden="true">
+                <div class="card-media photo" th:if="${!#strings.isEmpty(item.imageUrl)}">
+                    <img th:src="${item.imageUrl}" th:alt="${item.name}" loading="lazy">
+                </div>
+                <div class="card-media" th:if="${#strings.isEmpty(item.imageUrl)}" th:classappend="'tint-' + ${item.id % 6}" aria-hidden="true">
                     <span th:text="${#strings.toUpperCase(#strings.substring(item.name, 0, 1))}">P</span>
                 </div>
                 <h3 th:text="${item.name}">Product Name</h3>

@@ -23,7 +23,10 @@
     <div class="product-grid">
         <a class="product-card" th:each="product : ${products}"
            th:href="@{/products/{id}/page(id=${product.id})}">
-            <div class="card-media" th:classappend="'tint-' + ${product.id % 6}" aria-hidden="true">
+            <div class="card-media photo" th:if="${!#strings.isEmpty(product.imageUrl)}">
+                <img th:src="${product.imageUrl}" th:alt="${product.name}" loading="lazy">
+            </div>
+            <div class="card-media" th:if="${#strings.isEmpty(product.imageUrl)}" th:classappend="'tint-' + ${product.id % 6}" aria-hidden="true">
                 <span th:text="${#strings.toUpperCase(#strings.substring(product.name, 0, 1))}">P</span>
             </div>
 

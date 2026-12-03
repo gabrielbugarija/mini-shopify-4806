@@ -112,6 +112,20 @@ main.narrow {
     font-weight: bold;
 }
 
+/* Real product pictures: white box, whole picture visible (not cropped) */
+.card-media.photo,
+.pdp-media.photo {
+    background-color: white;
+    overflow: hidden;
+}
+
+.card-media.photo img,
+.pdp-media.photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
 /* Placeholder colours until products have real pictures (picked by product id % 6) */
 .tint-0 { background-color: #e8eef7; color: #5b7aa8; }
 .tint-1 { background-color: #f3ebe3; color: #9a7350; }

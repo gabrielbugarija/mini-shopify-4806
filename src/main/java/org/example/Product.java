@@ -17,6 +17,10 @@ public class Product {
     private double price;
     private int quantity;
 
+    // Link to a picture of the product (optional). Long because image URLs can be long.
+    @Column(length = 2000)
+    private String imageUrl;
+
     // Categories, stored the same way as Shop tags (one row per tag in product_tags)
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "product_tags", joinColumns = @JoinColumn(name = "product_id"))
@@ -53,6 +57,14 @@ public class Product {
 
     public void setQuantity(int quantity) {
         this.quantity = quantity;
+    }
+
+    public String getImageUrl() {
+        return imageUrl;
+    }
+
+    public void setImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl;
     }
 
     public Set<String> getTags() {
