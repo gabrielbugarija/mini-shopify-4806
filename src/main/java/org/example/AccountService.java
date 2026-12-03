@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.regex.Pattern;
@@ -17,6 +18,8 @@ import java.util.regex.Pattern;
 public class AccountService {
 
     static final int MIN_PASSWORD_LENGTH = 8;
+    // BCrypt only reads the first 72 bytes, and Spring's encoder throws on anything longer.
+    static final int MAX_PASSWORD_BYTES = 72;
     private static final Pattern USERNAME = Pattern.compile("[a-z0-9._-]{3,30}");
 
     private final AccountRepo accountRepo;
@@ -33,6 +36,12 @@ public class AccountService {
     public Optional<Account> authenticate(String username, String password) {
         Optional<Account> account = accountRepo.findByUsername(normalizeUsername(username));
         String hash = account.map(Account::getPasswordHash).orElse(unknownUserHash);
+        // BCrypt ignores bytes past 72, so a longer password would match its first 72 bytes: refuse it,
+        // still hashing once so the response takes as long as any other wrong password.
+        if (password != null && password.getBytes(StandardCharsets.UTF_8).length > MAX_PASSWORD_BYTES) {
+            passwordEncoder.matches("", hash);
+            return Optional.empty();
+        }
         boolean matches = password != null && passwordEncoder.matches(password, hash);
         return matches ? account : Optional.empty();
     }
@@ -52,6 +61,10 @@ public class AccountService {
         if (password == null || password.length() < MIN_PASSWORD_LENGTH) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "Password must be at least " + MIN_PASSWORD_LENGTH + " characters.");
+        }
+        if (password.getBytes(StandardCharsets.UTF_8).length > MAX_PASSWORD_BYTES) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Password must be at most " + MAX_PASSWORD_BYTES + " characters.");
         }
         if (role == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Choose shopper or merchant.");
