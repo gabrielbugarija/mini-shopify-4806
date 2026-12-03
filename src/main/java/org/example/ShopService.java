@@ -6,8 +6,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
-import java.util.Comparator;
-import java.util.Locale;
 
 import java.util.Arrays;
 import java.util.List;
@@ -50,82 +48,34 @@ public class ShopService {
         return shopRepo.findAll();
     }
 
-    /**
-     * Finds shops whose name, description, or tags contain the query (case-insensitive).
-     * A blank or null query returns every shop.
-     */
-
-    private static final double SIMILARITY_THRESHOLD = 0.75;
-
-
-    public List<Shop> search(String query) {
-
-        if (query == null || query.isBlank()) {
-            return getAllShops();
-        }
-
-        String normalizedQuery = query.trim().toLowerCase(Locale.ROOT);
-
-        return shopRepo.findAll().stream()
-                .map(shop -> new SearchResult(
-                        shop, shopScore(shop, normalizedQuery)))
-                .filter(result -> result.score() >= SIMILARITY_THRESHOLD)
-                .sorted(Comparator.comparingDouble(
-                        SearchResult::score).reversed())
-                .map(SearchResult::shop)
-                .toList();
+    public List<Shop> getRecentShops() {
+        return shopRepo.findTop5ByOrderByIdDesc();
     }
 
-    private record SearchResult(Shop shop, double score) {}
+    /** Ranks each shop by its best match across its name, tags, and description. */
+    public List<Shop> search(String query) {
+        return FuzzySearch.search(getAllShops(), query, ShopService::shopScore);
+    }
 
     private static double shopScore(Shop shop, String query) {
 
-        double score = matchScore(shop.getName(), query);
+        double score = FuzzySearch.matchScore(shop.getName(), query);
 
         if (score == 2.0) {
             return score;
         }
 
         for (String tag : shop.getTags()) {
-            score = Math.max(score, matchScore(tag, query));
+            score = Math.max(score, FuzzySearch.matchScore(tag, query));
             if (score == 2.0) {
                 return score;
             }
         }
         return Math.max(
                 score,
-                matchScore(shop.getDescription(), query)
+                FuzzySearch.matchScore(shop.getDescription(), query)
         );
     }
-
-    private static double matchScore(String text, String query) {
-        if (text == null || text.isBlank()) {
-            return 0.0;
-        }
-
-        text = text.toLowerCase(Locale.ROOT);
-
-        if (text.contains(query)) {
-            return 2.0;
-        }
-
-        if (query.length() < 3) {
-            return 0.0;
-        }
-
-        double score = CharacterFrequency.similarity(text, query);
-
-        for (String word : text.split("[^\\p{L}\\p{N}]+")) {
-            if (!word.isEmpty()) {
-                score = Math.max(score, CharacterFrequency.similarity(word, query));
-            }
-            if (score == 1.0) {
-                break;
-            }
-        }
-        return score;
-    }
-
 
     public Shop getShop(Long id) {
         return shopRepo.findById(id)
@@ -154,6 +104,12 @@ public class ShopService {
 
     @Transactional
     public Product addProductToShop(Long shopId, String name, double price, int quantity) {
+        return addProductToShop(shopId, name, price, quantity, null);
+    }
+
+    /** Adds a product with optional comma-separated categories from the merchant form. */
+    @Transactional
+    public Product addProductToShop(Long shopId, String name, double price, int quantity, String tagsText) {
         if (name == null || name.isBlank()) {
             throw new IllegalArgumentException("Product name is required");
         }
@@ -165,6 +121,7 @@ public class ShopService {
         }
         Shop shop = getShop(shopId);
         Product product = new Product(name.trim(), price, quantity);
+        parseTags(tagsText).forEach(product::addTag);
         shop.addProduct(product);
         shopRepo.save(shop);
         return product;

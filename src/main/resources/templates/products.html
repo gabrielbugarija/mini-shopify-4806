@@ -23,6 +23,7 @@
     <div class="product-grid">
         <article class="product-card" th:each="product : ${products}">
             <h2 th:text="${product.name}">Product Name</h2>
+            <p th:text="${product.shop == null ? 'Shop unassigned' : 'Sold by ' + product.shop.name}"></p>
 
             <p class="price" th:text="'$' + ${#numbers.formatDecimal(product.price, 1, 'COMMA', 2, 'POINT')}">$0.00</p>
 

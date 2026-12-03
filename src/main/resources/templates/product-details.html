@@ -25,6 +25,7 @@
 
         <div class="product-info">
             <h1 th:text="${product.name}">Product Name</h1>
+            <p th:text="${product.shop == null ? 'Shop unassigned' : 'Sold by ' + product.shop.name}"></p>
 
             <p class="price" th:text="'$' + ${#numbers.formatDecimal(product.price, 1, 'COMMA', 2, 'POINT')}">$0.00</p>
 

@@ -20,10 +20,13 @@ public class ProductPageController {
         this.productService = productService;
     }
 
+    /** With a blank query, the homepage lists all products and the five shops with the highest IDs. */
     @GetMapping("/")
-    public String home(@RequestParam(name = "q", required = false) String query, Model model) {
-        model.addAttribute("shops", shopService.search(query));
-        model.addAttribute("query", query == null ? "" : query.trim());
+    public String home(@RequestParam(name = "q", defaultValue = "") String query, Model model) {
+        String term = query.trim();
+        model.addAttribute("products", productService.search(term));
+        model.addAttribute("shops", term.isEmpty() ? shopService.getRecentShops() : shopService.search(term));
+        model.addAttribute("query", term);
         return "index";
     }
 
@@ -76,8 +79,9 @@ public class ProductPageController {
             @PathVariable Long id,
             @RequestParam String name,
             @RequestParam double price,
-            @RequestParam int quantity) {
-        shopService.addProductToShop(id, name, price, quantity);
+            @RequestParam int quantity,
+            @RequestParam(required = false) String tagsText) {
+        shopService.addProductToShop(id, name, price, quantity, tagsText);
         return "redirect:/merchant/shops/" + id + "/products";
     }
 
