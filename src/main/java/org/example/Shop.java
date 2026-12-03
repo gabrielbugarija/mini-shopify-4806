@@ -26,6 +26,7 @@ public class Shop {
     @Column(name = "tag")
     private Set<String> tags = new LinkedHashSet<>();
 
+    // Product owns the shop_id foreign key. Keep both sides in sync when adding or removing a product.
     @OneToMany(mappedBy = "shop", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Product> products = new ArrayList<>();
 

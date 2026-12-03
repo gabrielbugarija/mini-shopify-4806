@@ -44,6 +44,12 @@ public class ProductService {
         return productRepo.findAll();
     }
 
+    /** Searches product names using the same ranking rules as shop search. */
+    public List<Product> search(String query) {
+        return FuzzySearch.search(getAllProducts(), query,
+                (product, term) -> FuzzySearch.matchScore(product.getName(), term));
+    }
+
     public Product getProduct(Long id) {
         return productRepo.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(

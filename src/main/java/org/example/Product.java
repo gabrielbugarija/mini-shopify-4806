@@ -18,6 +18,7 @@ public class Product {
     @JoinColumn(name = "shop_id")
     private Shop shop;
 
+    // Omit the back-reference when a shop and its products are serialized to JSON.
     @JsonIgnore
     public Shop getShop() {
         return shop;

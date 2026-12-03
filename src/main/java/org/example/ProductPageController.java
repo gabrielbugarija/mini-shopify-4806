@@ -9,9 +9,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import java.util.List;
-import java.util.Locale;
-
 @Controller
 public class ProductPageController {
 
@@ -23,14 +20,13 @@ public class ProductPageController {
         this.productService = productService;
     }
 
+    /** With a blank query, the homepage lists all products and the five shops with the highest IDs. */
     @GetMapping("/")
     public String home(@RequestParam(name = "q", defaultValue = "") String query, Model model) {
-        String term = query.trim().toLowerCase(Locale.ROOT);
-        List<Product> products = productService.getAllProducts();
-        model.addAttribute("products", products.stream()
-                .filter(p -> p.getName().toLowerCase(Locale.ROOT).contains(term)).toList());
-        model.addAttribute("shops", term.isEmpty() ? shopService.getRecentShops() : shopService.search(query));
-        model.addAttribute("query", query.trim());
+        String term = query.trim();
+        model.addAttribute("products", productService.search(term));
+        model.addAttribute("shops", term.isEmpty() ? shopService.getRecentShops() : shopService.search(term));
+        model.addAttribute("query", term);
         return "index";
     }
 
