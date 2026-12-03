@@ -33,6 +33,15 @@ main.narrow {
     text-decoration: none;
 }
 
+.back-link:hover {
+    text-decoration: underline;
+}
+
+.shop-intro {
+    margin: -8px 0 0;
+    color: #666;
+}
+
 .tags {
     display: flex;
     flex-wrap: wrap;
@@ -136,31 +145,6 @@ main.narrow {
 
 /* ---------- Product detail page ---------- */
 
-.breadcrumb ol {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    list-style: none;
-    padding: 0;
-    margin: 0 0 24px;
-    font-size: 14px;
-    color: #666;
-}
-
-.breadcrumb li + li::before {
-    content: "/";
-    margin-right: 8px;
-    color: #bbb;
-}
-
-.breadcrumb a {
-    color: #666;
-}
-
-.breadcrumb [aria-current] {
-    color: #333;
-}
-
 .pdp-layout {
     display: grid;
     grid-template-columns: 1.1fr 1fr;
@@ -178,6 +162,10 @@ main.narrow {
     font-weight: bold;
     position: sticky;
     top: 24px;
+}
+
+.pdp-vendor a {
+    color: inherit;
 }
 
 .pdp-vendor {

@@ -14,13 +14,9 @@
 </header>
 
 <main class="pdp">
-    <nav class="breadcrumb" aria-label="Breadcrumb">
-        <ol>
-            <li><a th:href="@{/}">Shops</a></li>
-            <li><a th:href="@{/products/page}">All products</a></li>
-            <li aria-current="page" th:text="${product.name}">Product</li>
-        </ol>
-    </nav>
+    <a class="back-link" th:if="${shop}" th:href="@{/shops/{id}/page(id=${shop.id})}"
+       th:text="'← Back to ' + ${shop.name}">&larr; Back to shop</a>
+    <a class="back-link" th:unless="${shop}" th:href="@{/products/page}">&larr; Back to all products</a>
 
     <p class="message success" role="status" th:if="${successMessage}" th:text="${successMessage}">Purchase complete.</p>
     <p class="message error" role="alert" th:if="${errorMessage}" th:text="${errorMessage}">Something went wrong.</p>
@@ -36,7 +32,7 @@
 
         <div class="pdp-info">
             <p class="pdp-vendor" th:if="${shop}">
-                Sold by <span th:text="${shop.name}">Shop name</span>
+                Sold by <a th:href="@{/shops/{id}/page(id=${shop.id})}" th:text="${shop.name}">Shop name</a>
             </p>
 
             <h1 th:text="${product.name}">Product Name</h1>

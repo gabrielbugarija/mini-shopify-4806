@@ -16,9 +16,12 @@
 <main>
     <a class="back-link" th:href="@{/}">&larr; Back to shops</a>
 
-    <h1>Our Products</h1>
+    <h1 th:text="${shop != null} ? ${shop.name} : 'Our Products'">Our Products</h1>
+    <p class="shop-intro" th:if="${shop != null and !#strings.isEmpty(shop.description)}"
+       th:text="${shop.description}">Shop description</p>
 
-    <p th:if="${#lists.isEmpty(products)}">No products available yet.</p>
+    <p th:if="${#lists.isEmpty(products)}"
+       th:text="${shop != null} ? 'This shop has no products yet.' : 'No products available yet.'">No products available yet.</p>
 
     <div class="product-grid">
         <a class="product-card" th:each="product : ${products}"
