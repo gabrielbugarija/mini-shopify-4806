@@ -72,8 +72,9 @@ class RegistrationTest {
 
         mvc.perform(post("/register")
                         .param("username", "carol").param("password", "password123").param("role", "MERCHANT"))
-                .andExpect(view().name("register"))
-                .andExpect(model().attribute("successMessage", "Account created for carol."));
+                .andExpect(redirectedUrl("/login"))
+                .andExpect(flash().attribute("successMessage", "Account created for carol. You can log in now."))
+                .andExpect(flash().attribute("username", "carol"));
 
         assertEquals(Role.MERCHANT, accounts.findByUsername("carol").orElseThrow().getRole());
     }

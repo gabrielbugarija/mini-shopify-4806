@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Shared header links: who is signed in, or links to log in / sign up. -->
+<nav th:fragment="accountNav" class="account-nav" aria-label="Account"
+     style="display: flex; gap: 12px; justify-content: center; align-items: center; margin-top: 8px;">
+    <th:block th:if="${currentUser != null}">
+        <span>
+            Signed in as <strong th:text="${currentUser.username}">alice</strong>
+            <span th:text="${currentUser.merchant} ? '(merchant)' : '(shopper)'">(shopper)</span>
+        </span>
+        <form th:action="@{/logout}" method="post" style="display: inline; margin: 0;">
+            <button type="submit"
+                    style="background: none; border: none; padding: 0; color: inherit;
+                           text-decoration: underline; cursor: pointer; font: inherit;">Log out</button>
+        </form>
+    </th:block>
+    <th:block th:unless="${currentUser != null}">
+        <a th:href="@{/login}" style="color: inherit;">Log in</a>
+        <a th:href="@{/register}" style="color: inherit;">Sign up</a>
+    </th:block>
+</nav>
+</body>
+</html>
