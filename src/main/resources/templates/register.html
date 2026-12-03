@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create an Account | Mini Shopify</title>
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header>
+    <h2>Mini Shopify</h2>
+</header>
+
+<main class="narrow">
+    <a class="back-link" th:href="@{/}">&larr; Back to shops</a>
+
+    <h1>Create an Account</h1>
+
+    <p th:if="${successMessage}" th:text="${successMessage}" role="status"></p>
+    <p th:if="${errorMessage}" th:text="${errorMessage}" role="alert"></p>
+
+    <form class="form-card" th:action="@{/register}" method="post">
+        <div class="form-field">
+            <label for="username">Username</label>
+            <input id="username" type="text" name="username" th:value="${username}"
+                   autocomplete="username" minlength="3" maxlength="30" required>
+        </div>
+
+        <div class="form-field">
+            <label for="password">Password</label>
+            <input id="password" type="password" name="password"
+                   autocomplete="new-password" minlength="8" required>
+            <small>At least 8 characters.</small>
+        </div>
+
+        <fieldset class="form-field">
+            <legend>I want to</legend>
+            <label>
+                <input type="radio" name="role" value="SHOPPER"
+                       th:checked="${role == T(org.example.Role).SHOPPER}"> Shop
+            </label>
+            <label>
+                <input type="radio" name="role" value="MERCHANT"
+                       th:checked="${role == T(org.example.Role).MERCHANT}"> Sell (merchant)
+            </label>
+        </fieldset>
+
+        <div class="form-actions">
+            <button type="submit">Create Account</button>
+            <a th:href="@{/}">Cancel</a>
+        </div>
+    </form>
+</main>
+
+</body>
+</html>
