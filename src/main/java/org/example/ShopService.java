@@ -23,15 +23,17 @@ public class ShopService {
     }
 
     /**
-     * Creates a shop.
+     * Creates a shop run by the merchant with the given account id.
      */
-
     @Transactional
-    public Shop createShop(String name, String description, String tagsText) {
+    public Shop createShop(String name, String description, String tagsText, Long ownerId) {
         if (name == null || name.isBlank()) {
             throw new IllegalArgumentException("Shop name is required");
         }
-        Shop shop = new Shop(name.trim(), description == null ? "" : description.trim());
+        if (ownerId == null) {
+            throw new IllegalArgumentException("A shop needs an owner");
+        }
+        Shop shop = new Shop(name.trim(), description == null ? "" : description.trim(), ownerId);
         parseTags(tagsText).forEach(shop::addTag);
         try {
             return shopRepo.save(shop);
@@ -46,6 +48,11 @@ public class ShopService {
 
     public List<Shop> getAllShops() {
         return shopRepo.findAll();
+    }
+
+    /** The shops run by one merchant, oldest first. */
+    public List<Shop> getShopsOwnedBy(Long ownerId) {
+        return shopRepo.findByOwnerIdOrderByIdAsc(ownerId);
     }
 
     public List<Shop> getRecentShops() {
@@ -83,11 +90,20 @@ public class ShopService {
     }
 
     /**
-     * Deletes a shop along with its products and tags.
+     * The shop, if the given merchant runs it. Another merchant's shop gets the same 404
+     * as a missing one, so merchants can't probe each other's shop ids.
+     */
+    public Shop getOwnedShop(Long id, Long ownerId) {
+        return shopRepo.findByIdAndOwnerId(id, ownerId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No shop with id " + id));
+    }
+
+    /**
+     * Deletes one of the merchant's shops along with its products and tags.
      */
     @Transactional
-    public void deleteShop(Long id) {
-        shopRepo.delete(getShop(id));
+    public void deleteShop(Long id, Long ownerId) {
+        shopRepo.delete(getOwnedShop(id, ownerId));
     }
 
     static List<String> parseTags(String tagsText) {
@@ -102,14 +118,10 @@ public class ShopService {
                 .toList();
     }
 
+    /** Adds a product, with optional comma-separated categories, to one of the merchant's shops. */
     @Transactional
-    public Product addProductToShop(Long shopId, String name, double price, int quantity) {
-        return addProductToShop(shopId, name, price, quantity, null);
-    }
-
-    /** Adds a product with optional comma-separated categories from the merchant form. */
-    @Transactional
-    public Product addProductToShop(Long shopId, String name, double price, int quantity, String tagsText) {
+    public Product addProductToShop(Long shopId, Long ownerId, String name, double price, int quantity,
+                                    String tagsText) {
         if (name == null || name.isBlank()) {
             throw new IllegalArgumentException("Product name is required");
         }
@@ -119,7 +131,7 @@ public class ShopService {
         if (quantity < 0) {
             throw new IllegalArgumentException("Quantity cannot be negative");
         }
-        Shop shop = getShop(shopId);
+        Shop shop = getOwnedShop(shopId, ownerId);
         Product product = new Product(name.trim(), price, quantity);
         parseTags(tagsText).forEach(product::addTag);
         shop.addProduct(product);

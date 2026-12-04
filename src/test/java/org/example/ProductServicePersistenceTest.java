@@ -55,7 +55,7 @@ public class ProductServicePersistenceTest {
 
     @Test
     void createShopSavesToDatabase() {
-        Shop saved = shopService.createShop("TechStore", "Electronics", "tech,gadgets");
+        Shop saved = shopService.createShop("TechStore", "Electronics", "tech,gadgets", 1L);
 
         assertNotNull(saved.getId());
 

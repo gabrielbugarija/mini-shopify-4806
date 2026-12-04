@@ -29,17 +29,34 @@ class ShopServiceTest {
     void createShop() {
         when(shopRepo.save(any(Shop.class))).thenAnswer(call -> call.getArgument(0));
 
-        Shop shop = shopService.createShop("  Shop 1  ", "  Sells everything  ", "Books, Games");
+        Shop shop = shopService.createShop("  Shop 1  ", "  Sells everything  ", "Books, Games", 7L);
 
         assertEquals("Shop 1", shop.getName());
         assertEquals("Sells everything", shop.getDescription());
         assertEquals(Set.of("books", "games"), shop.getTags());
+        assertEquals(7L, shop.getOwnerId());
+    }
+
+    @Test
+    void createShopWithoutOwner() {
+        assertThrows(IllegalArgumentException.class,
+                () -> shopService.createShop("Shop 1", "", "", null));
+    }
+
+    @Test
+    void getOwnedShopHidesOtherMerchantsShops() {
+        Shop shop = new Shop("Shop 1", "", 7L);
+        when(shopRepo.findByIdAndOwnerId(1L, 7L)).thenReturn(Optional.of(shop));
+        when(shopRepo.findByIdAndOwnerId(1L, 8L)).thenReturn(Optional.empty());
+
+        assertEquals(shop, shopService.getOwnedShop(1L, 7L));
+        assertThrows(ResponseStatusException.class, () -> shopService.getOwnedShop(1L, 8L));
     }
 
     @Test
     void createShopWithBlankName() {
         assertThrows(IllegalArgumentException.class,
-                () -> shopService.createShop("  ", "Sells everything", "books"));
+                () -> shopService.createShop("  ", "Sells everything", "books", 7L));
     }
 
     @Test
