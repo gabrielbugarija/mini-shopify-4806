@@ -24,21 +24,20 @@ public class ShopController {
     public Shop createShop(
             @RequestParam String name,
             @RequestParam String description,
-            @RequestParam String tagsText){
-
-        return shopService.createShop(name, description, tagsText);
-        }
+            @RequestParam String tagsText,
+            @SessionAttribute(CurrentUser.SESSION_KEY) CurrentUser user) {
+        return shopService.createShop(name, description, tagsText, user.id());
+    }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteShop(@PathVariable Long id) {
-        shopService.deleteShop(id);
+    public void deleteShop(@PathVariable Long id,
+                           @SessionAttribute(CurrentUser.SESSION_KEY) CurrentUser user) {
+        shopService.deleteShop(id, user.id());
     }
 
     @GetMapping("/{id}")
-    public Shop getShop(
-            @RequestParam Long id
-    ){
+    public Shop getShop(@PathVariable Long id) {
         return shopService.getShop(id);
     }
 
