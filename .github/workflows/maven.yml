@@ -43,7 +43,7 @@ jobs:
           test:
             - HomePageTest
             - InterfaceModeFilterTest
-            - Login Test
+            - LoginTest
             - MerchantIsolationTest
             - ProductServicePersistenceTest
             - ProductServiceTest
