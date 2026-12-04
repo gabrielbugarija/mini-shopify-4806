@@ -21,12 +21,15 @@ class ShopNameTest {
     @Autowired MockMvc mvc;
     @Autowired ShopRepo shops;
 
+    private static final CurrentUser MERCHANT = new CurrentUser(1L, "bob", Role.MERCHANT);
+
     @ParameterizedTest
     @ValueSource(strings = {"Book Nook", "  bOOK nOOK  "})
     void apiRejectsTakenName(String duplicate) throws Exception {
         shops.deleteAll();
         shops.save(new Shop("Book Nook"));
         mvc.perform(post("/shops").sessionAttr("interfaceMode", "merchant")
+                        .sessionAttr(CurrentUser.SESSION_KEY, MERCHANT)
                         .param("name", duplicate).param("description", "").param("tagsText", ""))
                 .andExpect(status().isConflict());
         assertEquals("Book Nook", shops.findAll().get(0).getName());
@@ -38,12 +41,14 @@ class ShopNameTest {
         shops.deleteAll();
         shops.save(new Shop("Book Nook"));
         mvc.perform(post("/merchant/shops/create").sessionAttr("interfaceMode", "merchant")
+                        .sessionAttr(CurrentUser.SESSION_KEY, MERCHANT)
                         .param("name", "Book Nook").param("description", "Used books").param("tagsText", "books"))
                 .andExpect(view().name("create-shop"))
                 .andExpect(model().attribute("errorMessage", "A shop with that name already exists."))
                 .andExpect(model().attribute("description", "Used books"))
                 .andExpect(model().attribute("tagsText", "books"));
         mvc.perform(post("/merchant/shops/create").sessionAttr("interfaceMode", "merchant")
+                        .sessionAttr(CurrentUser.SESSION_KEY, MERCHANT)
                         .param("name", "Book Nook West"))
                 .andExpect(redirectedUrl("/merchant"));
         assertEquals(2, shops.count());

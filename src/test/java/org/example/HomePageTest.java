@@ -74,9 +74,11 @@ class HomePageTest {
 
     @Test
     void homeListsTaggedAndUntaggedProductsWithoutACategoryControl() throws Exception {
-        Shop shop = shops.save(new Shop("Campus Books"));
+        Shop shop = shops.save(new Shop("Campus Books", "", 1L));
         mvc.perform(post("/merchant/shops/{id}/products", shop.getId())
-                        .sessionAttr("interfaceMode", "merchant").param("name", "Calculus Textbook")
+                        .sessionAttr("interfaceMode", "merchant")
+                        .sessionAttr(CurrentUser.SESSION_KEY, new CurrentUser(1L, "bob", Role.MERCHANT))
+                        .param("name", "Calculus Textbook")
                         .param("price", "15").param("quantity", "2").param("tagsText", "Books, School"))
                 .andExpect(redirectedUrl("/merchant/shops/" + shop.getId() + "/products"));
         products.createProduct("Campus Hoodie", 30, 1);
