@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${error} + ' | Mini Shopify'">Error | Mini Shopify</title>
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header>
+    <h2>Mini Shopify</h2>
+    <div th:replace="~{fragments/account-nav :: accountNav}"></div>
+</header>
+
+<main class="narrow">
+    <a class="back-link" th:href="@{/}">&larr; Back to shops</a>
+
+    <h1 th:text="${error}">Something went wrong</h1>
+
+    <p role="alert" th:text="${message != null and !#strings.isEmpty(message)} ? ${message}
+            : 'Something went wrong. Please try again.'">Something went wrong. Please try again.</p>
+</main>
+
+</body>
+</html>
