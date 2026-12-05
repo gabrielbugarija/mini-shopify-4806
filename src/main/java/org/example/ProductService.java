@@ -5,7 +5,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class ProductService {
@@ -74,6 +76,35 @@ public class ProductService {
         product.setQuantity(product.getQuantity() - amount);
 
         return productRepo.save(product);
+    }
+
+    /**
+     * Buys every item in the cart, or nothing: all stock is checked before any is taken.
+     */
+    @Transactional
+    public void checkout(Map<Long, Integer> items) {
+        if (items.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Your cart is empty");
+        }
+        List<Product> products = new ArrayList<>();
+        for (Map.Entry<Long, Integer> item : items.entrySet()) {
+            Product product = productRepo.findById(item.getKey())
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                            "A product in your cart is no longer available"));
+            int amount = item.getValue();
+            if (amount <= 0) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Purchase quantity must be greater than zero");
+            }
+            if (product.getQuantity() < amount) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                        "Only " + product.getQuantity() + " of " + product.getName() + " left");
+            }
+            products.add(product);
+        }
+        for (Product product : products) {
+            product.setQuantity(product.getQuantity() - items.get(product.getId()));
+        }
+        productRepo.saveAll(products);
     }
 
 
