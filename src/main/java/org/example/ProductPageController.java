@@ -31,6 +31,15 @@ public class ProductPageController {
         return "index";
     }
 
+    /** Public page for one shop and its products. */
+    @GetMapping("/shops/{id}/page")
+    public String shopPage(@PathVariable Long id, Model model) {
+        Shop shop = shopService.getShop(id);
+        model.addAttribute("shop", shop);
+        model.addAttribute("products", shop.getProducts());
+        return "shop";
+    }
+
     // MerchantAccessFilter guarantees a signed-in merchant on every /merchant page.
     @GetMapping("/merchant")
     public String merchant(@SessionAttribute(CurrentUser.SESSION_KEY) CurrentUser user, Model model) {
