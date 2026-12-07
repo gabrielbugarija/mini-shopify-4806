@@ -98,6 +98,7 @@
 <body>
 <header>
     <h2>Mini Shopify</h2>
+    <div th:replace="~{fragments/account-nav :: accountNav}"></div>
     <nav aria-label="Interface"><strong>Shopper</strong> | <a th:href="@{/merchant}" style="color: white">Switch to merchant</a></nav>
 </header>
 
@@ -105,29 +106,37 @@
     <h1>Welcome to Mini Shopify</h1>
     <a class="view-products" th:href="@{/products/page}">Browse all products</a>
 
-    <h2>Shops</h2>
-
     <form class="shop-search" role="search" th:action="@{/}" method="get">
-        <label for="shop-search-input">Search shops</label>
-        <input id="shop-search-input" type="search" name="q" th:value="${query}"
-               placeholder="Name, description, or tag">
+        <label for="search-input">Search shops and products</label>
+        <input id="search-input" type="search" name="q" th:value="${query}">
         <button type="submit">Search</button>
-        <a th:if="${!#strings.isEmpty(query)}" th:href="@{/}">Clear</a>
+        <a th:if="${!query.isEmpty()}" th:href="@{/}">Clear</a>
     </form>
 
-    <p th:if="${#lists.isEmpty(shops) and #strings.isEmpty(query)}">No shops available yet.</p>
-    <p th:if="${#lists.isEmpty(shops) and !#strings.isEmpty(query)}"
-       th:text="|No shops match &quot;${query}&quot;.|">No shops match your search.</p>
+    <section id="shop-results" th:unless="${query.isEmpty() and #lists.isEmpty(shops)}">
+        <h2 th:text="${query.isEmpty() ? 'Newest Shops' : 'Matching Shops'}">Newest Shops</h2>
+        <p th:if="${#lists.isEmpty(shops)}" th:text="|No shops match &quot;${query}&quot;.|"></p>
+        <div class="product-grid">
+            <article class="product-card" th:each="shop : ${shops}">
+                <h3 th:text="${shop.name}"></h3>
+                <p th:text="${shop.description}"></p>
+                <a class="view-products" th:href="@{/shops/{id}/page(id=${shop.id})}">View products</a>
+            </article>
+        </div>
+    </section>
 
-    <div class="product-grid">
-        <article class="product-card" th:each="shop : ${shops}">
-            <h3 th:text="${shop.name}">Shop Name</h3>
-            <p th:text="${shop.description}">Shop description</p>
-            <p th:if="${!#sets.isEmpty(shop.tags)}"
-               th:text="${#strings.setJoin(shop.tags, ', ')}">Tags</p>
-            <a class="view-products" th:href="@{/shops/{id}/page(id=${shop.id})}">View products</a>
-        </article>
-    </div>
+    <section id="products">
+        <h2>Products</h2>
+        <p th:if="${#lists.isEmpty(products)}">No products to show.</p>
+        <div class="product-grid">
+            <a class="product-card" th:each="product : ${products}"
+               th:href="@{/products/{id}/page(id=${product.id})}">
+                <h3 th:text="${product.name}"></h3>
+                <p th:text="${product.shop == null ? 'Shop unassigned' : 'Sold by ' + product.shop.name}"></p>
+                <span th:text="|$${#numbers.formatDecimal(product.price, 1, 2)}|"></span>
+            </a>
+        </div>
+    </section>
 
 </main>
 

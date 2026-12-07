@@ -41,10 +41,16 @@ jobs:
         fail-fast: false
         matrix:
           test:
+            - HomePageTest
+            - InterfaceModeFilterTest
+            - LoginTest
             - ProductServicePersistenceTest
             - ProductServiceTest
             - ProductTest
+            - PurchaseProductTest
+            - RegistrationTest
             - SearchEngineTest
+            - ShopNameTest
             - ShopServiceTest
             - ShopTest
   

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Log In | Mini Shopify</title>
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header>
+    <h2>Mini Shopify</h2>
+    <div th:replace="~{fragments/account-nav :: accountNav}"></div>
+</header>
+
+<main class="narrow">
+    <a class="back-link" th:href="@{/}">&larr; Back to shops</a>
+
+    <h1>Log In</h1>
+
+    <p th:if="${successMessage}" th:text="${successMessage}" role="status"></p>
+    <p th:if="${errorMessage}" th:text="${errorMessage}" role="alert"></p>
+
+    <form class="form-card" th:action="@{/login}" method="post">
+        <div class="form-field">
+            <label for="username">Username</label>
+            <input id="username" type="text" name="username" th:value="${username}"
+                   autocomplete="username" required>
+        </div>
+
+        <div class="form-field">
+            <label for="password">Password</label>
+            <input id="password" type="password" name="password"
+                   autocomplete="current-password" required>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit">Log In</button>
+            <a th:href="@{/register}">Create an account</a>
+        </div>
+    </form>
+</main>
+
+</body>
+</html>

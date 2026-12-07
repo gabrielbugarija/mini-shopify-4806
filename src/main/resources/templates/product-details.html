@@ -10,6 +10,7 @@
 <body>
 <header>
     <h2>Mini Shopify</h2>
+    <div th:replace="~{fragments/account-nav :: accountNav}"></div>
     <nav aria-label="Interface"><a th:href="@{/}">Shopper</a> | <a th:href="@{/merchant}">Switch to merchant</a></nav>
 </header>
 
@@ -32,7 +33,7 @@
 
         <div class="pdp-info">
             <p class="pdp-vendor" th:if="${shop}">
-                Sold by <a th:href="@{/shops/{id}/page(id=${shop.id})}" th:text="${shop.name}">Shop name</a>
+                <a th:href="@{/shops/{id}/page(id=${shop.id})}" th:text="'Sold by ' + ${shop.name}">Sold by Shop name</a>
             </p>
 
             <h1 th:text="${product.name}">Product Name</h1>
@@ -52,6 +53,7 @@
             <form class="buy-box"
                   th:action="@{/products/{id}/purchase-page(id=${product.id})}"
                   method="post">
+                <input type="hidden" name="productId" th:value="${product.id}">
                 <label for="amount">Quantity</label>
                 <div class="qty-stepper">
                     <button type="button" class="qty-btn" data-step="-1" aria-label="Decrease quantity"
@@ -68,10 +70,14 @@
                             th:disabled="${product.quantity <= 0}">+</button>
                 </div>
 
-                <button type="submit" class="buy-btn" th:disabled="${product.quantity <= 0}"
-                        th:text="${product.quantity <= 0} ? 'Sold out' : 'Buy now'">Buy now</button>
+                <button type="submit" class="buy-btn" th:formaction="@{/cart/add}" th:disabled="${product.quantity <= 0}"
+                        th:text="${product.quantity <= 0} ? 'Sold out' : 'Add to cart'">Add to cart</button>
+                <button type="submit" class="buy-btn secondary" th:unless="${product.quantity <= 0}">Buy now</button>
 
                 <p class="buy-note">Checkout is simulated. No payment is taken.</p>
+                <p class="buy-note" th:if="${cartCount > 0}">
+                    <a th:href="@{/cart}" th:text="'View cart (' + ${cartCount} + ')'">View cart</a>
+                </p>
             </form>
 
             <div class="pdp-details" th:if="${!#sets.isEmpty(product.tags)}">

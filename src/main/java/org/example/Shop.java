@@ -1,5 +1,6 @@
 package org.example;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 
 import java.util.ArrayList;
@@ -20,17 +21,19 @@ public class Shop {
     @Column(length = 1000)
     private String description;
 
+    // The merchant account that runs this shop. Null for shops made before shops had owners;
+    // no merchant can see or change those.
+    @Column(name = "owner_id")
+    private Long ownerId;
+
     // Categories
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "shop_tags", joinColumns = @JoinColumn(name = "shop_id"))
     @Column(name = "tag")
     private Set<String> tags = new LinkedHashSet<>();
 
-    // @JoinColumn puts a shop_id foreign key column in the product table.
-    // Without it, Hibernate creates an extra shop_products join table for this one-to-many.
-    @OneToMany(cascade = CascadeType.ALL,
-            orphanRemoval = true)
-    @JoinColumn(name = "shop_id")
+    // Product owns the shop_id foreign key. Keep both sides in sync when adding or removing a product.
+    @OneToMany(mappedBy = "shop", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Product> products = new ArrayList<>();
 
     protected Shop() {} // Required by JPA
@@ -40,16 +43,24 @@ public class Shop {
     }
 
     public Shop(String name, String description) {
+        this(name, description, null);
+    }
+
+    public Shop(String name, String description, Long ownerId) {
         this.name = name;
         this.description = description;
+        this.ownerId = ownerId;
     }
 
     public void addProduct(Product product) {
         products.add(product);
+        product.setShop(this);
     }
 
     public void removeProduct(Product product) {
-        products.remove(product);
+        if (products.remove(product)) {
+            product.setShop(null);
+        }
     }
 
     public void addTag(String tag) {
@@ -78,6 +89,12 @@ public class Shop {
 
     public void setDescription(String description) {
         this.description = description;
+    }
+
+    // Kept out of the public JSON so the API doesn't reveal account ids.
+    @JsonIgnore
+    public Long getOwnerId() {
+        return ownerId;
     }
 
     public Set<String> getTags() {

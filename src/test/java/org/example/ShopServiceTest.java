@@ -29,17 +29,34 @@ class ShopServiceTest {
     void createShop() {
         when(shopRepo.save(any(Shop.class))).thenAnswer(call -> call.getArgument(0));
 
-        Shop shop = shopService.createShop("  Shop 1  ", "  Sells everything  ", "Books, Games");
+        Shop shop = shopService.createShop("  Shop 1  ", "  Sells everything  ", "Books, Games", 7L);
 
         assertEquals("Shop 1", shop.getName());
         assertEquals("Sells everything", shop.getDescription());
         assertEquals(Set.of("books", "games"), shop.getTags());
+        assertEquals(7L, shop.getOwnerId());
+    }
+
+    @Test
+    void createShopWithoutOwner() {
+        assertThrows(IllegalArgumentException.class,
+                () -> shopService.createShop("Shop 1", "", "", null));
+    }
+
+    @Test
+    void getOwnedShopHidesOtherMerchantsShops() {
+        Shop shop = new Shop("Shop 1", "", 7L);
+        when(shopRepo.findByIdAndOwnerId(1L, 7L)).thenReturn(Optional.of(shop));
+        when(shopRepo.findByIdAndOwnerId(1L, 8L)).thenReturn(Optional.empty());
+
+        assertEquals(shop, shopService.getOwnedShop(1L, 7L));
+        assertThrows(ResponseStatusException.class, () -> shopService.getOwnedShop(1L, 8L));
     }
 
     @Test
     void createShopWithBlankName() {
         assertThrows(IllegalArgumentException.class,
-                () -> shopService.createShop("  ", "Sells everything", "books"));
+                () -> shopService.createShop("  ", "Sells everything", "books", 7L));
     }
 
     @Test
@@ -79,30 +96,30 @@ class ShopServiceTest {
 
     @Test
     void addProductToShopWithImageUrl() {
-        Shop shop = new Shop("Tech Shop");
-        when(shopRepo.findById(1L)).thenReturn(Optional.of(shop));
+        Shop shop = new Shop("Tech Shop", "", 7L);
+        when(shopRepo.findByIdAndOwnerId(1L, 7L)).thenReturn(Optional.of(shop));
 
-        Product product = shopService.addProductToShop(1L, "Laptop", 999.99, 3, "  https://example.com/laptop.png  ");
+        Product product = shopService.addProductToShop(1L, 7L, "Laptop", 999.99, 3, null, "  https://example.com/laptop.png  ");
 
         assertEquals("https://example.com/laptop.png", product.getImageUrl());
     }
 
     @Test
     void addProductToShopWithBlankImageUrl() {
-        Shop shop = new Shop("Tech Shop");
-        when(shopRepo.findById(1L)).thenReturn(Optional.of(shop));
+        Shop shop = new Shop("Tech Shop", "", 7L);
+        when(shopRepo.findByIdAndOwnerId(1L, 7L)).thenReturn(Optional.of(shop));
 
-        Product product = shopService.addProductToShop(1L, "Laptop", 999.99, 3, "   ");
+        Product product = shopService.addProductToShop(1L, 7L, "Laptop", 999.99, 3, null, "   ");
 
         assertNull(product.getImageUrl());
     }
 
     @Test
     void addProductToShopRejectsNonWebImageUrl() {
-        Shop shop = new Shop("Tech Shop");
-        when(shopRepo.findById(1L)).thenReturn(Optional.of(shop));
+        Shop shop = new Shop("Tech Shop", "", 7L);
+        when(shopRepo.findByIdAndOwnerId(1L, 7L)).thenReturn(Optional.of(shop));
 
         assertThrows(IllegalArgumentException.class,
-                () -> shopService.addProductToShop(1L, "Laptop", 999.99, 3, "javascript:alert(1)"));
+                () -> shopService.addProductToShop(1L, 7L, "Laptop", 999.99, 3, null, "javascript:alert(1)"));
     }
 }

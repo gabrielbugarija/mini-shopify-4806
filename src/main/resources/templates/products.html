@@ -10,6 +10,7 @@
 <body>
 <header>
     <h2>Mini Shopify</h2>
+    <div th:replace="~{fragments/account-nav :: accountNav}"></div>
     <nav aria-label="Interface"><a th:href="@{/}">Shopper</a> | <a th:href="@{/merchant}">Switch to merchant</a></nav>
 </header>
 
@@ -34,6 +35,8 @@
             </div>
 
             <h2 th:text="${product.name}">Product Name</h2>
+            <p class="card-vendor" th:if="${shop == null}"
+               th:text="${product.shop == null ? 'Shop unassigned' : 'Sold by ' + product.shop.name}"></p>
 
             <p class="price" th:text="'$' + ${#numbers.formatDecimal(product.price, 1, 'COMMA', 2, 'POINT')}">$0.00</p>
 
