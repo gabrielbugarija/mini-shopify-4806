@@ -4,6 +4,24 @@
 <!-- Shared header links: who is signed in, or links to log in / sign up. -->
 <nav th:fragment="accountNav" class="account-nav" aria-label="Account"
      style="display: flex; gap: 12px; justify-content: center; align-items: center; margin-top: 8px;">
+    <!-- Inline so it works on pages that don't load style.css (the homepage). -->
+    <style>
+        header { position: relative; }
+        .cart-icon { position: absolute; top: 20px; right: 24px; color: white; display: flex; }
+        .cart-icon .cart-count {
+            position: absolute; top: -8px; right: -10px; min-width: 18px; height: 18px; padding: 0 4px;
+            box-sizing: border-box; border-radius: 9px; background: #e0533d; color: white;
+            font-size: 12px; font-weight: bold; line-height: 18px; text-align: center;
+        }
+    </style>
+    <a class="cart-icon" th:href="@{/cart}" th:aria-label="'Cart, ' + ${cartCount} + ' items'" title="Cart">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
+            <path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/>
+        </svg>
+        <span class="cart-count" th:if="${cartCount > 0}" th:text="${cartCount}">0</span>
+    </a>
     <th:block th:if="${currentUser != null}">
         <span>
             Signed in as <strong th:text="${currentUser.username}">alice</strong>

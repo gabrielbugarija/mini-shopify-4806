@@ -12,4 +12,11 @@ public class CurrentUserAdvice {
     public CurrentUser currentUser(HttpServletRequest request) {
         return CurrentUser.from(request.getSession(false)).orElse(null);
     }
+
+    /** Units in the shopper's cart, for the header link. */
+    @ModelAttribute("cartCount")
+    public int cartCount(HttpServletRequest request) {
+        var session = request.getSession(false);
+        return session != null && session.getAttribute(Cart.SESSION_KEY) instanceof Cart cart ? cart.getCount() : 0;
+    }
 }
