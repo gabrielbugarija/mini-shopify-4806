@@ -119,9 +119,15 @@ public class ShopService {
     }
 
     /** Adds a product, with optional comma-separated categories, to one of the merchant's shops. */
-    @Transactional
     public Product addProductToShop(Long shopId, Long ownerId, String name, double price, int quantity,
                                     String tagsText) {
+        return addProductToShop(shopId, ownerId, name, price, quantity, tagsText, null);
+    }
+
+    /** Same as above, with an optional picture link for the product. */
+    @Transactional
+    public Product addProductToShop(Long shopId, Long ownerId, String name, double price, int quantity,
+                                    String tagsText, String imageUrl) {
         if (name == null || name.isBlank()) {
             throw new IllegalArgumentException("Product name is required");
         }
@@ -134,8 +140,23 @@ public class ShopService {
         Shop shop = getOwnedShop(shopId, ownerId);
         Product product = new Product(name.trim(), price, quantity);
         parseTags(tagsText).forEach(product::addTag);
+        product.setImageUrl(cleanImageUrl(imageUrl));
         shop.addProduct(product);
         shopRepo.save(shop);
         return product;
+    }
+
+    /**
+     * Blank means "no picture". Anything else must be a normal web link (http or https).
+     */
+    static String cleanImageUrl(String imageUrl) {
+        if (imageUrl == null || imageUrl.isBlank()) {
+            return null;
+        }
+        String url = imageUrl.trim();
+        if (!url.startsWith("http://") && !url.startsWith("https://")) {
+            throw new IllegalArgumentException("Image URL must start with http:// or https://");
+        }
+        return url;
     }
 }

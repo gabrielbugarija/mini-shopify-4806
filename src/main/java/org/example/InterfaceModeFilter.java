@@ -25,7 +25,7 @@ public class InterfaceModeFilter extends OncePerRequestFilter {
             if ("/merchant".equals(path)) {
                 request.getSession().setAttribute(MODE, "merchant");
             } else if ("/".equals(path) || "/products/page".equals(path)
-                    || path.matches("/products/[^/]+/page")) {
+                    || path.matches("/products/[^/]+/page") || path.matches("/shops/[^/]+/page")) {
                 HttpSession session = request.getSession(false);
                 if (session != null) {
                     session.removeAttribute(MODE);
