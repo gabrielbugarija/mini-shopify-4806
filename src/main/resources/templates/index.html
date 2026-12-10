@@ -117,7 +117,8 @@
         <h2 th:text="${query.isEmpty() ? 'Newest Shops' : 'Matching Shops'}">Newest Shops</h2>
         <p th:if="${#lists.isEmpty(shops)}" th:text="|No shops match &quot;${query}&quot;.|"></p>
         <div class="product-grid">
-            <article class="product-card" th:each="shop : ${shops}">
+            <a class="product-card" th:each="shop : ${shops}"
+               th:href="@{/shops/{id}/page(id=${shop.id})}">
                 <h3 th:text="${shop.name}"></h3>
                 <p th:text="${shop.description}"></p>
                 <a class="view-products" th:href="@{/shops/{id}/page(id=${shop.id})}">View products</a>

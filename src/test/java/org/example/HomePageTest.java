@@ -36,6 +36,21 @@ class HomePageTest {
     }
 
     @Test
+    void shopCardLinksToShopPageListingItsProducts() throws Exception {
+        Shop shop = new Shop("Campus Books");
+        Product book = new Product("Calculus Textbook", 15, 2);
+        shop.addProduct(book);
+        shops.saveAndFlush(shop);
+        String shopPage = "/shops/" + shop.getId() + "/page";
+
+        mvc.perform(get("/")).andExpect(content().string(containsString("href=\"" + shopPage + "\"")));
+        mvc.perform(get(shopPage)).andExpect(status().isOk())
+                .andExpect(content().string(containsString("Campus Books")))
+                .andExpect(content().string(containsString("href=\"/products/" + book.getId() + "/page\"")));
+        mvc.perform(get("/shops/999999/page")).andExpect(status().isNotFound());
+    }
+
+    @Test
     void productShowsItsShopAcrossShopperPages() throws Exception {
         Shop shop = new Shop("Campus Books");
         Product book = new Product("Calculus Textbook", 15, 2);
