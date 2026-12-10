@@ -48,7 +48,7 @@ Then open http://localhost:8080.
 |---|---|
 | James Noel | x |
 | Gabriel Bugarija | 101262776 |
-| Yuvraj Bains | x |
+| Yuvraj Bains | 101235916 |
 | Declan Koster | 101301649 |
 | Pranav Gupta | x |
 
