@@ -46,7 +46,7 @@ Then open http://localhost:8080.
 
 | Member | Student number |
 |---|---|
-| James Noel | x |
+| James Noel | 101306496 |
 | Gabriel Bugarija | 101262776 |
 | Yuvraj Bains | 101235916 |
 | Declan Koster | 101301649 |
