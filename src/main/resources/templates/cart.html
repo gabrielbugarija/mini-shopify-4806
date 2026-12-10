@@ -25,37 +25,39 @@
     <p th:if="${#lists.isEmpty(lines)}">Your cart is empty.</p>
 
     <th:block th:unless="${#lists.isEmpty(lines)}">
-        <table class="cart-table">
-            <thead>
-            <tr>
-                <th scope="col">Product</th>
-                <th scope="col" class="number">Price</th>
-                <th scope="col">Quantity</th>
-                <th scope="col" class="number">Subtotal</th>
-            </tr>
-            </thead>
-            <tbody>
-            <tr th:each="line : ${lines}">
-                <td>
-                    <a th:href="@{/products/{id}/page(id=${line.product.id})}" th:text="${line.product.name}">Product</a>
-                </td>
-                <td class="number"
-                    th:text="'$' + ${#numbers.formatDecimal(line.product.price, 1, 'COMMA', 2, 'POINT')}">$0.00</td>
-                <td>
-                    <form th:action="@{/cart/update}" method="post">
-                        <input type="hidden" name="productId" th:value="${line.product.id}">
-                        <input type="number" name="amount" min="0" th:max="${line.product.quantity}"
-                               th:value="${line.quantity}" th:aria-label="'Quantity of ' + ${line.product.name}">
-                        <button type="submit">Update</button>
-                        <button type="submit" class="remove" th:formaction="@{/cart/remove}" formnovalidate
-                                th:aria-label="'Remove ' + ${line.product.name}">Remove</button>
-                    </form>
-                </td>
-                <td class="number"
-                    th:text="'$' + ${#numbers.formatDecimal(line.lineTotal, 1, 'COMMA', 2, 'POINT')}">$0.00</td>
-            </tr>
-            </tbody>
-        </table>
+        <div class="cart-scroll">
+            <table class="cart-table">
+                <thead>
+                <tr>
+                    <th scope="col">Product</th>
+                    <th scope="col" class="number">Price</th>
+                    <th scope="col">Quantity</th>
+                    <th scope="col" class="number">Subtotal</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="line : ${lines}">
+                    <td>
+                        <a th:href="@{/products/{id}/page(id=${line.product.id})}" th:text="${line.product.name}">Product</a>
+                    </td>
+                    <td class="number"
+                        th:text="'$' + ${#numbers.formatDecimal(line.product.price, 1, 'COMMA', 2, 'POINT')}">$0.00</td>
+                    <td>
+                        <form th:action="@{/cart/update}" method="post">
+                            <input type="hidden" name="productId" th:value="${line.product.id}">
+                            <input type="number" name="amount" min="0" th:max="${line.product.quantity}"
+                                   th:value="${line.quantity}" th:aria-label="'Quantity of ' + ${line.product.name}">
+                            <button type="submit">Update</button>
+                            <button type="submit" class="remove" th:formaction="@{/cart/remove}" formnovalidate
+                                    th:aria-label="'Remove ' + ${line.product.name}">Remove</button>
+                        </form>
+                    </td>
+                    <td class="number"
+                        th:text="'$' + ${#numbers.formatDecimal(line.lineTotal, 1, 'COMMA', 2, 'POINT')}">$0.00</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
 
         <form class="cart-summary" th:action="@{/cart/checkout}" method="post">
             <span>Total: <strong th:text="'$' + ${#numbers.formatDecimal(total, 1, 'COMMA', 2, 'POINT')}">$0.00</strong></span>
