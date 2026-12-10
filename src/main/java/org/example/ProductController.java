@@ -45,7 +45,16 @@ public class ProductController {
     @GetMapping("/{id}/page")
     public ModelAndView productPage(@PathVariable Long id) {
         ModelAndView model = new ModelAndView("product-details");
-        model.addObject("product", productService.getProduct(id));
+        Product product = productService.getProduct(id);
+        model.addObject("product", product);
+
+        // The shop selling this product (null if none) and up to 4 of its other products
+        Shop shop = product.getShop();
+        model.addObject("shop", shop);
+        model.addObject("moreFromShop", shop == null ? List.of() : shop.getProducts().stream()
+                .filter(p -> !p.getId().equals(id))
+                .limit(4)
+                .toList());
         return model;
     }
 

@@ -31,13 +31,13 @@ public class ProductPageController {
         return "index";
     }
 
-    /** Public page for one shop and its products. */
+    // Shopper view of one shop: only that shop's products
     @GetMapping("/shops/{id}/page")
     public String shopPage(@PathVariable Long id, Model model) {
         Shop shop = shopService.getShop(id);
         model.addAttribute("shop", shop);
         model.addAttribute("products", shop.getProducts());
-        return "shop";
+        return "products";
     }
 
     // MerchantAccessFilter guarantees a signed-in merchant on every /merchant page.
@@ -96,8 +96,9 @@ public class ProductPageController {
             @RequestParam double price,
             @RequestParam int quantity,
             @RequestParam(required = false) String tagsText,
+            @RequestParam(required = false) String imageUrl,
             @SessionAttribute(CurrentUser.SESSION_KEY) CurrentUser user) {
-        shopService.addProductToShop(id, user.id(), name, price, quantity, tagsText);
+        shopService.addProductToShop(id, user.id(), name, price, quantity, tagsText, imageUrl);
         return "redirect:/merchant/shops/" + id + "/products";
     }
 

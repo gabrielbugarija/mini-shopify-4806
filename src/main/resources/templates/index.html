@@ -121,7 +121,8 @@
                th:href="@{/shops/{id}/page(id=${shop.id})}">
                 <h3 th:text="${shop.name}"></h3>
                 <p th:text="${shop.description}"></p>
-            </a>
+                <a class="view-products" th:href="@{/shops/{id}/page(id=${shop.id})}">View products</a>
+            </article>
         </div>
     </section>
 
