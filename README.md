@@ -4,10 +4,9 @@ SYSC 4806 term project: a simplified Shopify built with Spring Boot, deployed on
 
 Merchants create shops (name, description, categories/tags) and add products with a description, picture and inventory count. Customers search for shops by name or tag, browse a shop's catalog, add products to a cart and check out. Checkout is simulated, and a purchase can't exceed the available inventory.
 
-**Live app:** 
-https://mini-shopify-4806-fme9dbcfcmfjbuaw.norwayeast-01.azurewebsites.net/. Now shows that our controller is on and we have something on the webpage.
-**Kanban board:** 
-https://github.com/users/gabrielbugarija/projects/1/views/1
+**Live app:** https://mini-shopify-4806-fme9dbcfcmfjbuaw.norwayeast-01.azurewebsites.net/ (deployed from `main` by GitHub Actions)
+
+**Kanban board:** https://github.com/users/gabrielbugarija/projects/1/views/1
 
 ## Tech stack
 
@@ -28,10 +27,10 @@ mvn spring-boot:run
 
 Then open http://localhost:8080.
 
-- **Shopper view:** http://localhost:8080/ (browse and search shops, buy products)
-- **Merchant view:** http://localhost:8080/merchant (create shops and add products)
+- **Shopper view:** http://localhost:8080/ (search shops and products, browse a shop, add products to the cart and check out). No account is needed to shop.
+- **Merchant view:** http://localhost:8080/merchant (create shops, add products, delete your own shops). You must be signed in as a merchant: create an account at http://localhost:8080/register and choose **Sell (merchant)**, then log in. Each merchant only sees and manages the shops they created.
 
-**Run the tests:** `mvn test`
+**Run the tests:** `mvn test` (the same tests run on every pull request in GitHub Actions)
 
 **Database:** data is saved to an H2 file database in `$HOME/mini-shopify-data/`, so it persists between runs. If `HOME` isn't set (common on Windows outside Git Bash), the folder is created in the project directory instead. Delete that folder to start fresh. To inspect it, go to http://localhost:8080/h2-console and connect with:
 
@@ -45,12 +44,12 @@ Then open http://localhost:8080.
 
 ## Team
 
-| Member | Current focus |
+| Member | Student number |
 |---|---|
 | James Noel | x |
 | Gabriel Bugarija | x |
 | Yuvraj Bains | x |
-| Declan Koster | x |
+| Declan Koster | 101301649 |
 | Pranav Gupta | x |
 
 ## (Milestone 1)
