@@ -50,7 +50,7 @@ Then open http://localhost:8080.
 | Gabriel Bugarija | 101262776 |
 | Yuvraj Bains | 101235916 |
 | Declan Koster | 101301649 |
-| Pranav Gupta | x |
+| Pranav Gupta | 101324143 |
 
 ## (Milestone 1)
 
