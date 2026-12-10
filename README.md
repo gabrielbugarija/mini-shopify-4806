@@ -58,11 +58,15 @@ Then open http://localhost:8080.
 - Working back end with persistence
 - System tests creating and manipulating shops and persistence
 
-
 ## (Milestone 2)
 
 - Increased system usability
 - New useful features while maintaining clean code quality
+- Search engine for shop browsing
+- Separate interfaces for merchants and shoppers
+- Merchants can add shops and products
+- Added category tags to products which can be displayed on the product list and product details pages
+- Unit and integration tests
 
 ## Current state (Milestone 3)
 
@@ -72,6 +76,7 @@ Then open http://localhost:8080.
 - JavaScript frontend modifications
 - Increased system usability
 - New useful features while maintaining clean code quality
+- Unit and integration tests
 
 ## High level - Domain model
 <img width="1127" height="532" alt="image" src="https://github.com/user-attachments/assets/93dc0e40-affe-49b8-8453-7ee0e11d4fd4" />
