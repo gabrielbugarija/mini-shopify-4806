@@ -2,47 +2,60 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
     <title>Manage Products</title>
 </head>
 <body>
 
-<h1 th:text="${shop.name} + ' - Manage Products'">Manage Products</h1>
+<header>
+    <h2>Mini Shopify</h2>
+</header>
+<main class="narrow">
+    <h1 th:text="${shop.name} + ' - Manage Products'">Manage Products</h1>
 
-<a th:href="@{/merchant}">Back to Dashboard</a>
+    <a class="back-link" th:href="@{/merchant}">Back to Dashboard</a>
 
-<h2>Products</h2>
+    <h2>Products</h2>
 
-<p th:if="${#lists.isEmpty(products)}">
-    No products in this shop yet.
-</p>
+    <p th:if="${#lists.isEmpty(products)}">
+        No products in this shop yet.
+    </p>
 
-<div th:each="product : ${products}">
-    <h3 th:text="${product.name}">Product Name</h3>
-    <p>Price: $<span th:text="${product.price}"></span></p>
-    <p>Quantity: <span th:text="${product.quantity}"></span></p>
-    <hr>
-</div>
+    <div class="product-grid">
+        <article class="product-card" th:each="product : ${products}">
+            <h3 th:text="${product.name}">Product Name</h3>
+            <p>Price: $<span th:text="${product.price}"></span></p>
+            <p>Quantity: <span th:text="${product.quantity}"></span></p>
+        </article>
+    </div>
 
-<h2>Add a Product</h2>
+    <h2>Add a Product</h2>
 
-<form th:action="@{/merchant/shops/{id}/products(id=${shop.id})}" method="post">
-    <label>Product Name:</label>
-    <input type="text" name="name" required>
-    <br><br>
-    <label>Price:</label>
-    <input type="number" name="price" step="0.01" min="0" required>
-    <br><br>
-    <label>Quantity:</label>
-    <input type="number" name="quantity" min="0" required>
-    <br><br>
-    <label for="categories">Categories (comma-separated)</label>
-    <input id="categories" name="tagsText" type="text">
-    <br><br>
-    <label>Image URL (optional):</label>
-    <input type="url" name="imageUrl" placeholder="https://..." pattern="https?://.+">
-    <br><br>
-    <button type="submit">Add Product</button>
-</form>
+    <form class="form-card" th:action="@{/merchant/shops/{id}/products(id=${shop.id})}" method="post">
+        <div class="form-field">
+            <label for="name">Product Name</label>
+            <input type="text" id="name" name="name" required>
+        </div>
+        <div class="form-field">
+            <label for="price">Price</label>
+            <input type="number" id="price" name="price" step="0.01" min="0" required>
+        </div>
+        <div class="form-field">
+            <label for="quantity">Quantity</label>
+            <input type="number" id="quantity" name="quantity" min="0" required>
+        </div>
+        <div class="form-field">
+            <label for="categories">Categories (comma-separated)</label>
+            <input id="categories" name="tagsText" type="text">
+        </div>
+        <div class="form-field">
+            <label for="imageUrl">Image URL (optional)</label>
+            <input type="url" id="imageUrl" name="imageUrl" placeholder="https://..." pattern="https?://.+">
+        </div>
+        <button type="submit">Add Product</button>
+    </form>
+</main>
 
 </body>
 </html>
